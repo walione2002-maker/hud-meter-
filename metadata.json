@@ -1,0 +1,6 @@
+{
+  "name": "Speedometer",
+  "description": "HUD Speedometer for a car dashboard, showing mirrored speed.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
