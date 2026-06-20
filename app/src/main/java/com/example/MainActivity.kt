@@ -471,6 +471,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun HudScreen(speed: Int?, refreshRateMs: Long, onRateChange: (Long) -> Unit) {
     var isMirrored by remember { mutableStateOf(true) }
+    var isNeonGreen by remember { mutableStateOf(false) }
+    val primaryColor = if (isNeonGreen) Color(0xFF39FF14) else Color.White
 
     Box(
         modifier = Modifier
@@ -497,12 +499,33 @@ fun HudScreen(speed: Int?, refreshRateMs: Long, onRateChange: (Long) -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 when (page) {
-                    0 -> MinimalTemplate(speed, refreshRateMs)
-                    1 -> AccentKmphTemplate(speed, refreshRateMs)
-                    2 -> CivicTypeRTemplate(speed, refreshRateMs)
-                    3 -> GRStyleTemplate(speed, refreshRateMs)
+                    0 -> MinimalTemplate(speed, refreshRateMs, primaryColor)
+                    1 -> AccentKmphTemplate(speed, refreshRateMs, primaryColor)
+                    2 -> CivicTypeRTemplate(speed, refreshRateMs, primaryColor)
+                    3 -> GRStyleTemplate(speed, refreshRateMs, primaryColor)
                 }
             }
+        }
+        
+        // Theme Selector
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(top = 32.dp, start = 32.dp)
+                .graphicsLayer { scaleX = if (isMirrored) -1f else 1f }
+                .alpha(if (isMirrored) 0.15f else 0.5f)
+        ) {
+            Text(
+                text = "Color: ${if (isNeonGreen) "Neon" else "White"}",
+                color = Color.White.copy(alpha = 0.7f),
+                fontSize = 14.sp,
+                fontFamily = FontFamily.Monospace,
+                modifier = Modifier
+                    .pointerInput(Unit) {
+                        detectTapGestures(onTap = { isNeonGreen = !isNeonGreen })
+                    }
+                    .padding(8.dp)
+            )
         }
         
         // Refresh Rate Selector
@@ -511,7 +534,7 @@ fun HudScreen(speed: Int?, refreshRateMs: Long, onRateChange: (Long) -> Unit) {
                 .align(Alignment.TopEnd)
                 .padding(top = 32.dp, end = 32.dp)
                 .graphicsLayer { scaleX = if (isMirrored) -1f else 1f }
-                .alpha(0.85f)
+                .alpha(if (isMirrored) 0.15f else 0.5f)
         ) {
             var expanded by remember { mutableStateOf(false) }
             val rates = listOf(50L, 100L, 500L, 1000L, 1500L)
@@ -593,7 +616,7 @@ fun HudScreen(speed: Int?, refreshRateMs: Long, onRateChange: (Long) -> Unit) {
 }
 
 @Composable
-fun MinimalTemplate(speed: Int?, refreshRateMs: Long) {
+fun MinimalTemplate(speed: Int?, refreshRateMs: Long, primaryColor: Color) {
     // Dynamic transition matches refresh rate
     val animatedSpeed by animateIntAsState(
         targetValue = speed ?: 0,
@@ -611,7 +634,7 @@ fun MinimalTemplate(speed: Int?, refreshRateMs: Long) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = speedText,
-                color = Color.White,
+                color = primaryColor,
                 fontSize = baseSize,
                 fontWeight = FontWeight.Black,
                 fontFamily = FontFamily.SansSerif,
@@ -622,7 +645,7 @@ fun MinimalTemplate(speed: Int?, refreshRateMs: Long) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = "KM/H",
-                color = Color.White.copy(alpha = 0.3f),
+                color = primaryColor.copy(alpha = 0.3f),
                 fontSize = baseSize * 0.1f,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,
@@ -658,7 +681,7 @@ fun MinimalTemplate(speed: Int?, refreshRateMs: Long) {
 }
 
 @Composable
-fun AccentKmphTemplate(speed: Int?, refreshRateMs: Long) {
+fun AccentKmphTemplate(speed: Int?, refreshRateMs: Long, primaryColor: Color) {
     val animatedSpeed by animateIntAsState(
         targetValue = speed ?: 0,
         animationSpec = tween(durationMillis = refreshRateMs.toInt().coerceAtLeast(50)),
@@ -675,7 +698,7 @@ fun AccentKmphTemplate(speed: Int?, refreshRateMs: Long) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text(
                 text = speedText,
-                color = Color.White,
+                color = primaryColor,
                 fontSize = baseSize,
                 fontWeight = FontWeight.Black,
                 fontFamily = FontFamily.SansSerif,
@@ -685,7 +708,7 @@ fun AccentKmphTemplate(speed: Int?, refreshRateMs: Long) {
             )
             Text(
                 text = "KM/H",
-                color = Color.White,
+                color = primaryColor,
                 fontSize = baseSize * 0.25f,
                 fontFamily = FontFamily.SansSerif,
                 fontWeight = FontWeight.ExtraBold,
@@ -697,7 +720,7 @@ fun AccentKmphTemplate(speed: Int?, refreshRateMs: Long) {
 }
 
 @Composable
-fun CivicTypeRTemplate(speed: Int?, refreshRateMs: Long) {
+fun CivicTypeRTemplate(speed: Int?, refreshRateMs: Long, primaryColor: Color) {
     val animatedSpeed by animateIntAsState(
         targetValue = speed ?: 0,
         animationSpec = tween(durationMillis = refreshRateMs.toInt().coerceAtLeast(50)),
@@ -720,7 +743,7 @@ fun CivicTypeRTemplate(speed: Int?, refreshRateMs: Long) {
         ) {
             Text(
                 text = speedText,
-                color = Color.White,
+                color = primaryColor,
                 fontSize = baseSize,
                 fontStyle = FontStyle.Italic,
                 fontWeight = FontWeight.Black,
@@ -743,7 +766,7 @@ fun CivicTypeRTemplate(speed: Int?, refreshRateMs: Long) {
                 )
                 Text(
                     text = "KM/H",
-                    color = Color.White,
+                    color = primaryColor,
                     fontSize = baseSize * 0.15f,
                     fontStyle = FontStyle.Italic,
                     fontFamily = FontFamily.SansSerif,
@@ -758,7 +781,7 @@ fun CivicTypeRTemplate(speed: Int?, refreshRateMs: Long) {
 }
 
 @Composable
-fun GRStyleTemplate(speed: Int?, refreshRateMs: Long) {
+fun GRStyleTemplate(speed: Int?, refreshRateMs: Long, primaryColor: Color) {
     val animatedSpeed by animateIntAsState(
         targetValue = speed ?: 0,
         animationSpec = tween(durationMillis = refreshRateMs.toInt().coerceAtLeast(50)),
@@ -796,11 +819,11 @@ fun GRStyleTemplate(speed: Int?, refreshRateMs: Long) {
                 style = Stroke(width = strokeW)
             )
 
-            // Active arc (white curve)
+            // Active arc
             val fillAngle = 260f * normalizedSpeed
             if (fillAngle > 0f) {
                 drawArc(
-                    color = Color.White,
+                    color = primaryColor,
                     startAngle = 140f,
                     sweepAngle = fillAngle,
                     useCenter = false,
@@ -832,7 +855,7 @@ fun GRStyleTemplate(speed: Int?, refreshRateMs: Long) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     text = speedText,
-                    color = Color.White,
+                    color = primaryColor,
                     fontSize = (maxW * 0.35f).sp,
                     fontWeight = FontWeight.Normal,
                     fontFamily = FontFamily.SansSerif,
@@ -840,7 +863,7 @@ fun GRStyleTemplate(speed: Int?, refreshRateMs: Long) {
                 )
                 Text(
                     text = "KM/H",
-                    color = Color.White,
+                    color = primaryColor,
                     fontSize = (maxW * 0.08f).sp,
                     modifier = Modifier.padding(bottom = (maxW * 0.05f).dp, start = 8.dp)
                 )
